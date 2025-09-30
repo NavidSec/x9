@@ -16,7 +16,7 @@ class colors:
     GRAY = "\033[90m"
 
 def get_hostname(url):
-    if url.startswith('http'):  # اصلاح startwith به startswith
+    if url.startswith('http'): 
         url_components = urlsplit(url)
         return url_components.netloc
     else:
@@ -30,7 +30,7 @@ def good_url(url):
     try:
         parsed_url = urlparse(url)
         for ext in extensions:
-            if (parsed_url.path).endswith(ext):  # اصلاح endswich به endswith
+            if (parsed_url.path).endswith(ext):  
                 return False
         return True
     except Exception as e:
@@ -41,8 +41,8 @@ def finalize(file_path, domain):
     unique_lines = set()
     with open(file_path, 'r') as file:
         for line in file:
-            if good_url(line.strip()):  # افزودن strip()
-                unique_lines.add(line.strip())  # افزودن strip()
+            if good_url(line.strip()): 
+                unique_lines.add(line.strip()) 
     unique_lines = {value for value in unique_lines if value}
     if len(unique_lines) == 0:
         return False
@@ -87,7 +87,7 @@ def get_input():
         return None
 
 if __name__ == "__main__":
-    user_input = get_input()  # تغییر input به user_input
+    user_input = get_input() 
     if user_input is None:
         print(f"Usage: echo domain.tld | nice_passive")
         print(f"Usage: cat domain.txt | nice_passive")
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     if is_file(user_input):
         with open(user_input, 'r') as file:
             for line in file:
-                domain = get_hostname(line.strip())  # افزودن strip()
+                domain = get_hostname(line.strip()) 
                 run_nice_passive(domain)
     else:
         run_nice_passive(get_hostname(user_input))
