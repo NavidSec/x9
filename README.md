@@ -1,113 +1,61 @@
+# x9
 
-# 🛠 x9 - Advanced URL Parameter Fuzzer & Automation Tool
+x9 collects URLs for a target, extracts the parameters, and generates fuzzed variants you can feed into a scanner. I built it for bug bounty work, where the slow part is usually gathering enough parameterized URLs to test, not running the scan itself.
 
-x9 is an advanced tool designed for automated URL collection, parameter extraction, fuzzed URL generation, and security scanning (such as XSS and other vulnerabilities).
-It speeds up security testing with multiple strategies and parameter combinations, significantly improving accuracy.
+It pulls historical URLs from sources like the Wayback Machine and gau, can extract parameters dynamically with fallparams, and then builds test URLs using a few different strategies. The output can go straight into nuclei if you want it to.
 
----
+## Requirements
 
-## 🎯 Purpose
-
-x9 is designed for penetration testing and web security, allowing you to:
-- Automatically collect URLs.
-- Extract target parameters.
-- Generate fuzzed URLs.
-- Automate security scans using tools like `fallparams` and `nuclei`.
-- Simplify and accelerate security testing.
-
----
-
-## 🚀 Key Features
-
-- **Automatic URL gathering** from online sources (Wayback Machine, gau, etc.).
-- **Dynamic parameter extraction** using fallparams.
-- **Multiple URL generation strategies** (normal, ignore, combine, all).
-- **Custom payloads and parameter lists**.
-- **Parallel execution** for faster nuclei scans.
-- **Silent mode** to reduce console output.
-- **Filtering of non-fuzzable URLs and files** for improved efficiency.
-
----
-
-## 📦 Installation & Requirements
-
-x9 is written in Python 3 and requires several external tools.
-
-### Requirements:
+- Python 3
+- `gau` and `fallparams` for URL and parameter collection
+- `nuclei` if you want the scanning step
 - `curl`
-- `gau` (GetAllUrls)
-- `fallparams` (for parameter extraction)
-- `nuclei` (for vulnerability scanning)
 
-### Installation:
+The Python side only uses the standard library, so there is nothing to pip install. The external tools need to be on your PATH.
+
+## Usage
+
 ```bash
 git clone https://github.com/NavidSec/x9.git
 cd x9
-pip install -r requirements.txt
+
+# single target
+python3 x9_full.py -u example.com
+
+# list of targets
+python3 x9_full.py -l targets.txt
+
+# custom parameters and payloads
+python3 x9_full.py -u example.com -p params.txt -vf payloads.txt
+
+# pick a generation strategy
+python3 x9_full.py -u example.com -gs combine -vs suffix
+
+# save output
+python3 x9_full.py -u example.com -o output.txt
 ```
 
-> Note: Ensure `gau`, `fallparams`, and `nuclei` are installed and in your system PATH.
+## Options
 
----
-
-## ⚙️ Usage
-
-### Basic Run:
-```bash
-python3 x9/x9_full.py -u example.com
-```
-
-### Using a List of Domains:
-```bash
-python3 x9/x9_full.py -l targets.txt
-```
-
-### Specifying Parameters & Payloads:
-```bash
-python3 x9/x9_full.py -u example.com -p params.txt -vf payloads.txt
-```
-
-### Using a Specific Strategy:
-```bash
-python3 x9/x9_full.py -u example.com -gs combine -vs suffix
-```
-
-### Saving Output to File:
-```bash
-python3 x9/x9_full.py -u example.com -o output.txt
-```
-
----
-
-## 📌 Important Parameters
-
-| Parameter       | Description |
-|------------------|-------------|
-| `-u`, `--url`   | Single target domain or URL |
-| `-l`, `--list`  | File with list of domains/URLs |
+| Flag | What it does |
+|---|---|
+| `-u`, `--url` | Single target domain or URL |
+| `-l`, `--list` | File with one target per line |
 | `-p`, `--parameters` | Parameter wordlist for fuzzing |
-| `-c`, `--chunk` | Number of parameters per chunk |
-| `-v`, `--value` | Payload values |
-| `-f`, `--fallparams` | Enable dynamic parameter extraction |
-| `-vf`, `--value_file` | File containing payloads |
-| `-gs`, `--generate_strategy` | URL generation strategy |
-| `-vs`, `--value_strategy` | Payload application method |
-| `-o`, `--output` | Output file path |
-| `-s`, `--silent` | Silent mode |
-| `-np`, `--nuclei-parallel` | Number of parallel nuclei instances |
+| `-c`, `--chunk` | Parameters per chunk |
+| `-v`, `--value` | Payload value |
+| `-vf`, `--value_file` | File with payloads, one per line |
+| `-f`, `--fallparams` | Dynamic parameter extraction |
+| `-gs`, `--generate_strategy` | URL generation strategy: normal, ignore, combine, all |
+| `-vs`, `--value_strategy` | How payloads are applied, e.g. suffix |
+| `-o`, `--output` | Output file |
+| `-s`, `--silent` | Less console output |
+| `-np`, `--nuclei-parallel` | Parallel nuclei instances |
 | `-nc`, `--nuclei-concurrency` | Concurrent requests per host |
 | `-nr`, `--nuclei-rate-limit` | Max requests per second |
 
----
+Only run this against targets you own or have permission to test.
 
-## 📚 Practical Example
+## License
 
-```bash
-python3 x9/x9_full.py     -u example.com     -p myparams.txt     -vf mypayloads.txt     -gs all     -vs suffix     -o fuzzed_urls.txt     -np 10     -nc 50     -nr 200
-```
-# 🤝 Contribution & Support
-
-If this project is useful, give it a star ⭐ or contribute.
-Submit Pull Requests or open Issues for ideas and suggestions.
-
----
+Apache-2.0. See [LICENSE](LICENSE).

@@ -1,0 +1,2 @@
+# x9 only uses the Python standard library.
+# External tools (gau, fallparams, nuclei, curl) must be installed separately.
